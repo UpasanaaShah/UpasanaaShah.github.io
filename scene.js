@@ -52,7 +52,7 @@ function place(obj, i, x, y) {
   scene.add(obj);
   return obj;
 }
-function clickable(obj, hit) { obj.userData.hit = hit; clickables.push(obj); }
+function clickable(obj, hit, snd = 'sparkle') { obj.userData.hit = hit; obj.userData.snd = snd; clickables.push(obj); } // snd: ui.js sound effect
 
 /* ---------- canvas doodles for textures ---------- */
 function drawFlower(x, cx, cy, r, petal = '#f06ba0', center = '#ffffff') {
@@ -159,7 +159,7 @@ function makeReel(color = COL.pink) {
   holder.rotation.set(0.2, -0.5, 0);
   place(holder, 0, 4.2, 0.6);
   let spin = 0.6;
-  clickable(holder, () => { spin += 9; toast('rolling!'); });
+  clickable(holder, () => { spin += 9; toast('rolling!'); }, 'reel');
   tickers.push((t, dt) => { spin += (0.6 - spin) * dt * 1.2; reel.rotation.z -= spin * dt; holder.position.y = 0.6 + Math.sin(t * 0.8) * 0.2; });
 }
 
@@ -185,7 +185,7 @@ function makeTicket(l1, l2, bg) {
   const t = makeTicket('ADMIT ONE', 'Upasana', '#7fb2f0');
   place(t, 0, -4.4, 1.6);
   let flip = 0;
-  clickable(t, () => { flip += Math.PI * 2; toast('ticket punched'); });
+  clickable(t, () => { flip += Math.PI * 2; toast('ticket punched'); }, 'punch');
   let r = 0;
   tickers.push((time, dt) => { r += (flip - r) * dt * 4; t.rotation.set(Math.sin(time * 0.7) * 0.2, r + 0.4, Math.sin(time) * 0.15); });
 }
@@ -228,7 +228,7 @@ function makeClapper() {
   place(g, 1, -4.4, 0.2);
   let since = 9, auto = 0;
   const clap = () => { since = 0; };
-  clickable(g, () => { clap(); toast('and… action!'); });
+  clickable(g, () => { clap(); toast('and… action!'); }, 'clap');
   addEventListener('u:clap', clap);
   tickers.push((t, dt) => {
     since += dt; auto += dt;
@@ -256,7 +256,7 @@ function makeClapper() {
   g.rotation.y = -0.5;
   place(g, 2, 4.6, -0.6);
   let spin = 1;
-  clickable(g, () => { spin = 14; toast('projector go brrr'); });
+  clickable(g, () => { spin = 14; toast('projector go brrr'); }, 'reel');
   tickers.push((t, dt) => {
     spin += (1 - spin) * dt;
     reelA.rotation.z -= spin * dt; reelB.rotation.z -= spin * dt;
@@ -305,7 +305,7 @@ let kernelsPopped = 0;
   };
   g.rotation.set(0.25, 0, 0.08);
   place(g, 4, -4.4, -0.8);
-  clickable(g, () => { pop(14); toast('pop pop pop'); });
+  clickable(g, () => { pop(14); toast('pop pop pop'); }, 'popcorn');
   let auto = 0;
   tickers.push((t, dt) => {
     auto += dt;
@@ -342,7 +342,7 @@ let kernelsPopped = 0;
   g.scale.setScalar(0.7);
   let bloom = 0;
   const burst = () => (bloom = 1);
-  clickable(g, () => { burst(); toast('fresh flowers!'); dispatchEvent(new CustomEvent('u:bloom')); });
+  clickable(g, () => { burst(); toast('fresh flowers!'); dispatchEvent(new CustomEvent('u:bloom')); }, 'sparkle');
   addEventListener('u:bloom', burst);
   tickers.push((t, dt) => {
     bloom = Math.max(0, bloom - dt * 1.2);
@@ -389,7 +389,7 @@ let kernelsPopped = 0;
   g.rotation.set(1.0, 0, -0.15);
   place(g, 6, -4.6, 0.3);
   let speed = 1.2, target = 1.2;
-  clickable(g, () => dispatchEvent(new CustomEvent('u:vinyl'))); // ui.js plays / pauses the song
+  clickable(g, () => dispatchEvent(new CustomEvent('u:vinyl')), null); // ui.js plays / pauses the song
   addEventListener('u:music', e => { target = e.detail ? 4 : 1.2; if (!e.detail) speed = -8; }); // pause = record scratch
   tickers.push((t, dt) => { speed += (target - speed) * dt * 1.5; disc.rotation.y -= speed * dt; g.position.y = 0.3 + Math.sin(t * 0.8 + 3) * 0.15; });
 }
@@ -421,7 +421,7 @@ let kernelsPopped = 0;
   g.rotation.set(0, 0.4, 0.06);
   place(g, 7, 4.4, 0.3);
   let open = 0, want = 0;
-  clickable(g, () => { want = want ? 0 : 1; toast(want ? 'a letter for you' : 'sealed and saved'); });
+  clickable(g, () => { want = want ? 0 : 1; toast(want ? 'a letter for you' : 'sealed and saved'); }, 'letter');
   addEventListener('u:envelope', e => (want = e.detail));
   tickers.push((t, dt) => {
     open += (want - open) * dt * 3;
@@ -455,7 +455,7 @@ const charms = [];
       if (h.userData.pop !== 0) return;
       h.userData.pop = 1; charmsPicked++;
       dispatchEvent(new CustomEvent('u:charmpop', { detail: charmsPicked }));
-    });
+    }, 'sparkle');
   }
   addEventListener('u:bloom', () => charms.forEach(h => (h.userData.spin = 1)));
   tickers.push((t, dt) => {
@@ -584,7 +584,9 @@ addEventListener('click', e => {
   if (e.target.closest?.(ON_PAGE)) return;
   if (e.detail) ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); // real clicks: aim where it landed
   pointerOnStage = true;
-  const o = pick(); if (o) o.userData.hit();
+  const o = pick(); if (!o) return;
+  o.userData.hit();
+  if (o.userData.snd) dispatchEvent(new CustomEvent('u:sfx', { detail: o.userData.snd }));
 });
 
 /* ---------- resize ---------- */
