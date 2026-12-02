@@ -371,14 +371,14 @@ const musicCard = $('.music-card'), playerBox = $('.player-box'), npBtn = $('.np
 let yt, ytReady = false, wantPlay = false, playing = false, sceneIdx = 0, partTimer;
 // on by default; the visitor's own off switch is remembered for next visit
 const autoplay = localStorage.getItem('music') !== 'off';
-let silent = false; // browsers only allow sound after a tap or key press: until then it plays muted
+let silent = false; // waiting for the first tap: browsers (phones above all) only allow sound that starts inside one
 function loadPlayer() {
   if ($('#yt-api')) return;
   window.onYouTubeIframeAPIReady = () => {
     yt = new YT.Player('player', {
       host: 'https://www.youtube-nocookie.com', videoId: VIDEO, playerVars: { playsinline: 1, rel: 0 }, // privacy-enhanced mode
       events: {
-        onReady: () => { ytReady = true; if (silent) yt.mute(); if (wantPlay) { wantPlay = false; startAt(sceneIdx); } },
+        onReady: () => { ytReady = true; if (wantPlay) { wantPlay = false; startAt(sceneIdx); } },
         onStateChange: e => { if (e.data !== YT.PlayerState.BUFFERING) setPlaying(e.data === YT.PlayerState.PLAYING); },
         onError: () => { wantPlay = false; playerBox.hidden = true; $('.yt-fallback').hidden = false; toast('YouTube won’t play it on this address, so here’s a link'); },
       },
@@ -390,21 +390,24 @@ function loadPlayer() {
 }
 // ready before anyone taps, so the first tap can start sound straight away (phones insist on that)
 addEventListener('load', () => setTimeout(loadPlayer, autoplay ? 0 : 1500));
-// autoplay: the record starts with the curtains, muted until the first tap / key press anywhere
+// autoplay: the record starts with the curtains. A visitor who has not tapped yet cannot be played sound,
+// and phones block muted-then-unmuted video, so then it waits and the first tap anywhere starts it, inside that tap.
+const ua = navigator.userActivation; // missing on older Safari: then a click / key press counts as the tap
 if (autoplay) addEventListener('u:open', () => {
-  silent = !navigator.userActivation?.hasBeenActive;
-  loadPlayer(); playerBox.hidden = false;
-  if (ytReady) { if (silent) yt.mute(); startAt(sceneIdx); } else wantPlay = true;
+  loadPlayer(); playerBox.hidden = false; // iOS will not start a hidden player
+  if (ua?.hasBeenActive) { if (ytReady) startAt(sceneIdx); else wantPlay = true; }
+  else silent = true;
 }, { once: true });
-const unmute = () => {
-  if (!silent || navigator.userActivation?.hasBeenActive === false) return;
+const TAPS = ['touchend', 'click', 'keydown'];
+const firstTap = e => {
+  if (!silent || (ua ? !ua.isActive : e.type === 'touchend')) return; // a scroll is not a tap: keep waiting
   silent = false;
-  ['pointerup', 'keydown', 'touchend'].forEach(t => removeEventListener(t, unmute, true));
-  if (!ytReady) return; // onReady will not mute, since silent is false now
-  yt.unMute();
-  if (playing) toast('♪ sound on');
+  TAPS.forEach(t => removeEventListener(t, firstTap, true));
+  if (e.target.closest?.('.np-btn, [data-hobby="music"]') || e.key?.toLowerCase() === 'm') return; // that control starts it itself
+  if (ytReady) startAt(sceneIdx); else wantPlay = true;
+  setTimeout(() => { if (!playing) toast('♪ press play on the video in Music to start the song'); }, 3000); // a browser that still refuses
 };
-['pointerup', 'keydown', 'touchend'].forEach(t => addEventListener(t, unmute, true));
+TAPS.forEach(t => addEventListener(t, firstTap, true));
 function startAt(i) { yt.seekTo(PARTS[i][0], true); yt.playVideo(); }
 function setPlaying(on) {
   if (on === playing) return;
@@ -442,7 +445,7 @@ addEventListener('u:scene', e => {
     toast(`♪ ${name}`);
   }, 900);
 });
-addEventListener('u:open', () => setTimeout(() => toast(autoplay ? (silent ? '♪ soundtrack on · tap anywhere for sound' : '♪ soundtrack on · ♪ up top to stop') : '♪ tap the equaliser up top for the soundtrack'), 2600), { once: true });
+addEventListener('u:open', () => setTimeout(() => toast(autoplay ? (silent ? '♪ tap anywhere to start the soundtrack' : '♪ soundtrack on · ♪ up top to stop') : '♪ tap the equaliser up top for the soundtrack'), 2600), { once: true });
 npBtn.addEventListener('click', toggleMusic);
 addEventListener('u:vinyl', toggleMusic); // the 3D record in the scene
 const HOBBY = {
