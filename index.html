@@ -34,7 +34,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <!-- bump ?v= on style.css / scene.js / ui.js whenever they change, so browsers drop their cached copies -->
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="preload" as="image" href="img/portrait.jpg" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=8">
 <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
@@ -278,13 +279,19 @@ if (navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4) document.
 <!-- billboard → (Enter / tap) → countdown → curtains. The billboard is plain HTML, so it shows before any script loads. -->
 <div id="loader">
   <div class="billboard">
-    <p class="bb-top">★ tonight only ★</p>
-    <div class="bb-board">
-      <p class="bb-now">now showing</p>
-      <p class="bb-title">Upasana <em>Shah</em></p>
-      <p class="bb-sub">customer relations · social work · Kathmandu</p>
+    <div class="bb-beams" aria-hidden="true"><i></i><i></i></div>
+    <p class="bb-top">★ the kathmandu picture house ★</p>
+    <div class="bb-sign">
+      <figure class="bb-photo"><img src="img/portrait.jpg" alt="Upasana Shah" width="720" height="960" fetchpriority="high" decoding="async"></figure>
+      <div class="bb-text">
+        <p class="bb-now">now showing</p>
+        <p class="bb-title" aria-label="Upasana Shah"><span class="bb-tiles" aria-hidden="true"><b style="--i:0">U</b><b style="--i:1">P</b><b style="--i:2">A</b><b style="--i:3">S</b><b style="--i:4">A</b><b style="--i:5">N</b><b style="--i:6">A</b></span><span class="bb-neon" aria-hidden="true">Shah</span></p>
+        <p class="bb-tag">Every customer has a story. She listens.</p>
+        <p class="bb-credits">starring <strong>Upasana Shah</strong> · from Dullu, Dailekh · customer relations at Jagadamba Hire Purchase · a Bachelor of Social Work in progress · a Kathmandu production</p>
+        <p class="bb-rated"><span>U</span> rated U, for Upasana · 7 scenes · 1 soundtrack</p>
+      </div>
     </div>
-    <button class="btn enter-btn" type="button">Enter the hall</button>
+    <button class="enter-btn" type="button"><small>admit one</small>Enter the hall</button>
     <p class="bb-hint"><span class="for-keys">or press <kbd>Enter</kbd></span><span class="for-touch">tap anywhere to go in</span> · sound on ♪</p>
   </div>
   <div class="leader" hidden aria-hidden="true"><div class="sweep"></div><div class="cross"></div><span class="count">3</span></div>
