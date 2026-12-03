@@ -455,7 +455,7 @@ body.opened .title .ch { animation: rise .9s var(--ease-pop) forwards; animation
 /* grid: text row takes the spare height, so the poster and the player line up at the bottom of both cards */
 .interest.music-card, .interest.movie-card { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr; column-gap: 16px; row-gap: 10px; }
 .music-card > :not(.int-play, div:first-of-type), .movie-card > :not(.int-play, div) { grid-column: 1 / -1; }
-.music-card > .player-box { grid-column: 1 / -1; }
+.music-card > .player-slot { grid-column: 1 / -1; }
 .movie-card > div { flex: 1; min-width: 0; }
 .music-card > div:not(.player-box) { flex: 1; min-width: 0; }
 .vinyl { display: block; width: 72px; height: 72px; border-radius: 50%; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
@@ -467,7 +467,12 @@ body.opened .title .ch { animation: rise .9s var(--ease-pop) forwards; animation
 .song { margin-top: 8px !important; font-size: .9rem; }
 .song small { display: block; font: 700 1.1rem var(--f-hand); color: var(--pink); }
 .music-card.playing .song small { visibility: hidden; }
-.player-box { flex-basis: 100%; margin-top: 4px; min-width: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: 12px; background: var(--ink); }
+.player-slot { flex-basis: 100%; margin-top: 4px; height: 204px; }
+/* Firefox stops decoding video that is off screen and YouTube then pauses it, so the player is pinned inside the screen:
+   laid over its slot in the music card when that is in view, otherwise waiting behind everything, nearly transparent */
+.player-box { position: fixed; left: 0; bottom: 0; width: 220px; opacity: .01; pointer-events: none; z-index: -1; }
+.player-box.over-slot { bottom: auto; opacity: 1; pointer-events: auto; z-index: 25; }
+.player-box { min-width: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: 12px; background: var(--ink); }
 .song-note { flex-basis: 100%; margin: 2px 0 0 !important; font: 700 1.05rem var(--f-hand); color: var(--pink); }
 .music-card:not(.started) .song-note { display: none; }
 /* movie poster: same frame, height and spot as the music player, so the two cards match */

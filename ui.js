@@ -528,6 +528,19 @@ const firstTap = e => {
   setTimeout(() => { if (!playing) toast('♪ press play on the video in Music to start the song'); }, 3000); // a browser that still refuses
 };
 TAPS.forEach(t => addEventListener(t, firstTap, true));
+/* player dock: lay the pinned player over its slot while the slot is on screen (see .player-box in style.css) */
+const slot = $('.player-slot');
+let slotOnScreen = false;
+function placePlayer() {
+  playerBox.classList.toggle('over-slot', slotOnScreen);
+  if (!slotOnScreen) return playerBox.style.removeProperty('top'), playerBox.style.removeProperty('left'), playerBox.style.removeProperty('width');
+  const r = slot.getBoundingClientRect();
+  Object.assign(playerBox.style, { top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px` });
+}
+new IntersectionObserver(([e]) => { slotOnScreen = e.isIntersecting; placePlayer(); }).observe(slot);
+addEventListener('scroll', () => slotOnScreen && placePlayer(), { passive: true });
+addEventListener('resize', placePlayer);
+new MutationObserver(() => (slot.hidden = playerBox.hidden)).observe(playerBox, { attributes: true, attributeFilter: ['hidden'] });
 function startAt(i) { yt.seekTo(PARTS[i][0], true); yt.playVideo(); }
 function setPlaying(on) {
   if (on === playing) return;

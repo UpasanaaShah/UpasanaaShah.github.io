@@ -35,7 +35,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <!-- bump ?v= on style.css / scene.js / ui.js whenever they change, so browsers drop their cached copies -->
 <link rel="preload" as="image" href="img/portrait.jpg" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
@@ -630,7 +630,7 @@ if (navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4) document.
             <p>Usually something playing in the background, from Queen to Lata Mangeshkar.</p>
             <p class="song">♪ <b>Bohemian Rhapsody</b> · Queen <small>tap the record, or ♪ in the menu</small></p>
           </div>
-          <div class="player-box" hidden><div id="player"></div></div>
+          <div class="player-slot" hidden></div>
           <a class="yt-fallback" href="https://www.youtube.com/watch?v=fJ9rUzIMcZQ" target="_blank" rel="noopener" hidden>♪ listen on YouTube ↗</a>
           <p class="song-note">plays through the whole site · each scene jumps to its part of the song</p>
         </article>
@@ -717,7 +717,9 @@ if (navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4) document.
 <div class="toast" id="toast" role="status"></div>
 <div class="cursor" aria-hidden="true"><span class="ring"><em>click!</em></span><span class="dot"></span></div>
 
-<script type="module" src="ui.js?v=7"></script>
+<!-- the YouTube player lives here, pinned to the screen: see "player dock" in ui.js -->
+<div class="player-box" hidden><div id="player"></div></div>
+<script type="module" src="ui.js?v=9"></script>
 <script type="module" src="scene.js?v=7"></script>
 </body>
 </html>
