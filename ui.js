@@ -146,27 +146,34 @@ function openCurtains() {
   emit('u:open');
   countUp();
 }
-// the countdown ends on a "take your seat" button: browsers only allow sound after a click,
-// so that click opens the curtains and starts the soundtrack together
-function seatReady() {
-  $('.leader').hidden = true;
-  $('.loader-cap').textContent = 'your seat is ready';
-  const btn = $('.enter-btn');
-  btn.hidden = false;
-  btn.focus();
-  btn.addEventListener('click', () => { btn.blur(); openCurtains(); }, { once: true });
-}
-if (reduce) seatReady();
-else {
+function countdown() {
+  if (reduce) return openCurtains();
+  $('.leader').hidden = $('.loader-cap').hidden = false;
   let n = 3;
   const el = $('.count');
   sfx('projector'); sfx('leader');
   const iv = setInterval(() => {
     n--;
     if (n > 0) { el.textContent = n; sfx('leader'); }
-    else { clearInterval(iv); seatReady(); }
+    else { clearInterval(iv); openCurtains(); }
   }, 700);
 }
+// billboard first: browsers only allow sound after a tap / key press, so entering the hall is that tap,
+// and the soundtrack and countdown start inside it
+const billboard = $('.billboard'), enterBtn = $('.enter-btn');
+let entered = false;
+function enterHall() {
+  if (entered) return;
+  entered = true;
+  enterBtn.blur();
+  emit('u:enter');
+  billboard.classList.add('gone');
+  setTimeout(() => { billboard.hidden = true; countdown(); }, reduce ? 0 : 450);
+}
+enterBtn.addEventListener('click', enterHall);
+$('#loader').addEventListener('click', enterHall); // phones: tap anywhere on the billboard
+addEventListener('keydown', e => { if (e.key === 'Enter' && !entered) { e.preventDefault(); enterHall(); } });
+enterBtn.focus({ preventScroll: true });
 
 function countUp() {
   $$('[data-count]').forEach(b => {
@@ -502,15 +509,14 @@ function loadPlayer() {
   s.id = 'yt-api'; s.src = 'https://www.youtube.com/iframe_api';
   document.head.append(s);
 }
-// ready before anyone taps, so the first tap can start sound straight away (phones insist on that)
-addEventListener('load', () => setTimeout(loadPlayer, autoplay ? 0 : 1500));
-// autoplay: the record starts with the curtains. A visitor who has not tapped yet cannot be played sound,
-// and phones block muted-then-unmuted video, so then it waits and the first tap anywhere starts it, inside that tap.
+// ready before anyone taps, so the tap that enters the hall can start sound straight away (phones insist on that)
+if (autoplay) loadPlayer(); else addEventListener('load', () => setTimeout(loadPlayer, 1500));
+// autoplay: the record starts with the tap that enters the hall. If the player is not ready by then it starts
+// when it is, and any later tap retries inside that tap, for browsers that only allow sound right inside one.
 const ua = navigator.userActivation; // missing on older Safari: then a click / key press counts as the tap
-if (autoplay) addEventListener('u:open', () => {
-  loadPlayer(); playerBox.hidden = false; // iOS will not start a hidden player
-  if (ua?.hasBeenActive) { if (ytReady) startAt(sceneIdx); else wantPlay = true; }
-  else silent = true;
+if (autoplay) addEventListener('u:enter', () => {
+  playerBox.hidden = false; // iOS will not start a hidden player
+  if (ytReady) startAt(sceneIdx); else { wantPlay = true; silent = true; }
 }, { once: true });
 const TAPS = ['touchend', 'click', 'keydown'];
 const firstTap = e => {
@@ -526,6 +532,7 @@ function startAt(i) { yt.seekTo(PARTS[i][0], true); yt.playVideo(); }
 function setPlaying(on) {
   if (on === playing) return;
   playing = on;
+  if (on) silent = false; // playing: a later tap must not restart it
   musicCard.classList.add('started');
   musicCard.classList.toggle('playing', on);
   for (const b of [vinylBtn, npBtn]) {

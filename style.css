@@ -59,7 +59,30 @@ main { position: relative; z-index: 1; }
 .count { position: relative; font: 900 6rem/1 var(--f-display); font-variation-settings: "SOFT" 100, "WONK" 1; }
 .loader-cap { margin: 0; font: 700 1.6rem var(--f-hand); color: var(--blush); }
 body.opened #loader { opacity: 0; visibility: hidden; }
-.leader[hidden], #loader .enter-btn[hidden] { display: none; }
+.leader[hidden], .billboard[hidden] { display: none; }
+/* billboard: the first screen, a lit cinema marquee */
+.billboard { display: grid; justify-items: center; gap: 34px; padding: 0 18px; text-align: center; transition: opacity .45s, transform .45s; }
+.billboard.gone { opacity: 0; transform: scale(.94); }
+.bb-top { margin: 0 0 -12px; font: 700 .85rem var(--f-mono); letter-spacing: .35em; text-transform: uppercase; color: var(--sky); }
+.bb-board {
+  position: relative; padding: 34px 52px 30px; border-radius: 18px; background: var(--paper); color: var(--ink);
+  border: 4px solid var(--ink); box-shadow: 0 0 0 12px var(--pink), 0 0 0 16px var(--ink), 0 0 70px 18px rgba(240,107,160,.4);
+}
+.bb-board::before { /* marquee bulbs on the pink frame */
+  content: ""; position: absolute; inset: -13px; border-radius: 28px; border: 6px dotted #fff3b0; pointer-events: none;
+  animation: bulbs 1.1s steps(2) infinite;
+}
+@keyframes bulbs { 50% { border-color: #ffc94d; } }
+.bb-now { margin: 0 0 6px; font: 700 .8rem var(--f-mono); letter-spacing: .4em; text-transform: uppercase; color: var(--pink); }
+.bb-title { margin: 0; font: 900 clamp(2.6rem, 9vw, 5.4rem)/.95 var(--f-display); font-variation-settings: "SOFT" 100, "WONK" 1; }
+.bb-title em { color: var(--pink); }
+.bb-sub { margin: 12px 0 0; font: 600 .95rem var(--f-body); opacity: .75; }
+.bb-hint { margin: -18px 0 0; font: 700 1.25rem var(--f-hand); color: var(--blush); }
+.bb-hint kbd { font: 700 .8rem var(--f-mono); padding: 2px 7px; background: none; color: var(--blush); box-shadow: none; border: 1.5px solid var(--blush); border-radius: 6px; }
+.for-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .for-keys { display: none; } .for-touch { display: inline; } #loader { cursor: pointer; } }
+@media (max-width: 520px) { .bb-board { padding: 26px 22px 22px; } }
+@media (prefers-reduced-motion: reduce) { .bb-board::before { animation: none; } }
 /* lite mode (slow devices): blurring the moving 3D scene behind every panel each frame is the heaviest thing on the page */
 html.lite .panel, html.lite .topbar { backdrop-filter: none; background: rgba(255,255,255,.95); }
 html.lite .grain { animation: none; }

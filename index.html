@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <!-- bump ?v= on style.css / scene.js / ui.js whenever they change, so browsers drop their cached copies -->
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
@@ -275,10 +275,20 @@ if (navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4) document.
 </svg>
 
 <!-- countdown leader + curtains -->
+<!-- billboard → (Enter / tap) → countdown → curtains. The billboard is plain HTML, so it shows before any script loads. -->
 <div id="loader">
-  <div class="leader" aria-hidden="true"><div class="sweep"></div><div class="cross"></div><span class="count">3</span></div>
-  <p class="loader-cap" aria-hidden="true">grabbing the popcorn…</p>
-  <button class="btn enter-btn" type="button" hidden>Take your seat →</button>
+  <div class="billboard">
+    <p class="bb-top">★ tonight only ★</p>
+    <div class="bb-board">
+      <p class="bb-now">now showing</p>
+      <p class="bb-title">Upasana <em>Shah</em></p>
+      <p class="bb-sub">customer relations · social work · Kathmandu</p>
+    </div>
+    <button class="btn enter-btn" type="button">Enter the hall</button>
+    <p class="bb-hint"><span class="for-keys">or press <kbd>Enter</kbd></span><span class="for-touch">tap anywhere to go in</span> · sound on ♪</p>
+  </div>
+  <div class="leader" hidden aria-hidden="true"><div class="sweep"></div><div class="cross"></div><span class="count">3</span></div>
+  <p class="loader-cap" hidden aria-hidden="true">grabbing the popcorn…</p>
 </div>
 <div class="curtain left" aria-hidden="true"></div>
 <div class="curtain right" aria-hidden="true"></div>
@@ -700,7 +710,7 @@ if (navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4) document.
 <div class="toast" id="toast" role="status"></div>
 <div class="cursor" aria-hidden="true"><span class="ring"><em>click!</em></span><span class="dot"></span></div>
 
-<script type="module" src="scene.js?v=6"></script>
-<script type="module" src="ui.js?v=6"></script>
+<script type="module" src="ui.js?v=7"></script>
+<script type="module" src="scene.js?v=7"></script>
 </body>
 </html>

@@ -567,7 +567,7 @@ let pointerOnStage = false;
 const ON_PAGE = '.panel, a, button, input, textarea, label, figure, [role=button], [tabindex], .frame, .ticket, .letter, .topbar, .marquee, .hud, dialog';
 
 let intro = reduce ? 0 : 1, roll = 0, rollTarget = 0;
-let started = reduce;
+let started = reduce || document.body.classList.contains('opened'); // ui.js runs first and may have opened them already
 addEventListener('u:open', () => (started = true));
 addEventListener('u:roll', () => (rollTarget += Math.PI * 2));
 
