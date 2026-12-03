@@ -8,8 +8,11 @@ const COL = { pink: 0xf06ba0, rose: 0xffa8c9, blush: 0xffd9e8, navy: 0x26356f, i
 await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
 
 const canvas = document.getElementById('stage');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const root = document.documentElement;
+const lite = root.classList.contains('lite'); // set in index.html from the device's memory / cores
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, alpha: true, powerPreference: 'high-performance' });
+let pixelRatio = Math.min(devicePixelRatio, lite ? 1 : 2);
+renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight);
 
 const scene = new THREE.Scene();
@@ -440,7 +443,7 @@ const charms = [];
     () => makeBow(COL.rose, COL.white), () => makeStar(COL.sky), () => makeCloud(),
     () => makeFlower(COL.rose, COL.blue, 6), () => makeStar(COL.rose), () => makeBow(COL.blue, COL.white),
   ];
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < (lite ? 12 : 24); i++) {
     const h = makers[i % makers.length]();
     const side = i % 2 ? 1 : -1;
     h.position.set(side * (2.6 + Math.random() * 4), -2.6 + Math.random() * 5.4, 1 - Math.random() * 73);
@@ -604,8 +607,22 @@ resize();
 /* ---------- loop ---------- */
 const clock = new THREE.Clock();
 let camZ = camera.position.z, frame = 0;
+// adaptive quality: once the curtains are open, if frames average slower than ~40 fps, render fewer pixels and go lite
+let perfFrom = Infinity, perfN = 0, perfSum = 0;
+addEventListener('u:open', () => (perfFrom = performance.now() + 1500)); // skip the curtain animation and shader warm-up
+function adapt(raw) {
+  if (performance.now() < perfFrom || document.hidden) return;
+  perfSum += raw; if (++perfN < 45) return;
+  const slow = perfSum / perfN > 1 / 40;
+  perfN = perfSum = 0;
+  if (!slow || pixelRatio <= 0.75) return;
+  pixelRatio = Math.max(0.75, pixelRatio - 0.5);
+  renderer.setPixelRatio(pixelRatio);
+  root.classList.add('lite');
+}
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  const raw = clock.getDelta(), dt = Math.min(raw, 0.05), t = clock.elapsedTime;
+  adapt(raw);
   const motion = reduce ? 0.15 : 1;
   for (const f of tickers) f(t * motion, dt * motion);
 

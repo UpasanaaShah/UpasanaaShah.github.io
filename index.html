@@ -34,12 +34,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <!-- bump ?v= on style.css / scene.js / ui.js whenever they change, so browsers drop their cached copies -->
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 </head>
 <body>
-<script>if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark");</script>
+<script>if (localStorage.getItem("theme") === "dark") document.body.classList.add("dark");
+// low-memory / few-core devices start in lite mode (no glass blur, lighter 3D); scene.js also switches to it if frames run slow
+if (navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4) document.documentElement.classList.add("lite");</script>
 
 <!-- SVG sprite: every little illustration on the page. Colours come from --c1/--c2/--c3 on the <svg> that uses them. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -273,9 +275,10 @@
 </svg>
 
 <!-- countdown leader + curtains -->
-<div id="loader" aria-hidden="true">
-  <div class="leader"><div class="sweep"></div><div class="cross"></div><span class="count">3</span></div>
-  <p class="loader-cap">grabbing the popcorn…</p>
+<div id="loader">
+  <div class="leader" aria-hidden="true"><div class="sweep"></div><div class="cross"></div><span class="count">3</span></div>
+  <p class="loader-cap" aria-hidden="true">grabbing the popcorn…</p>
+  <button class="btn enter-btn" type="button" hidden>Take your seat →</button>
 </div>
 <div class="curtain left" aria-hidden="true"></div>
 <div class="curtain right" aria-hidden="true"></div>
@@ -697,7 +700,7 @@
 <div class="toast" id="toast" role="status"></div>
 <div class="cursor" aria-hidden="true"><span class="ring"><em>click!</em></span><span class="dot"></span></div>
 
-<script type="module" src="scene.js?v=4"></script>
-<script type="module" src="ui.js?v=4"></script>
+<script type="module" src="scene.js?v=6"></script>
+<script type="module" src="ui.js?v=6"></script>
 </body>
 </html>

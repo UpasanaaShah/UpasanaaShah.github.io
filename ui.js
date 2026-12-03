@@ -146,7 +146,17 @@ function openCurtains() {
   emit('u:open');
   countUp();
 }
-if (reduce) openCurtains();
+// the countdown ends on a "take your seat" button: browsers only allow sound after a click,
+// so that click opens the curtains and starts the soundtrack together
+function seatReady() {
+  $('.leader').hidden = true;
+  $('.loader-cap').textContent = 'your seat is ready';
+  const btn = $('.enter-btn');
+  btn.hidden = false;
+  btn.focus();
+  btn.addEventListener('click', () => { btn.blur(); openCurtains(); }, { once: true });
+}
+if (reduce) seatReady();
 else {
   let n = 3;
   const el = $('.count');
@@ -154,7 +164,7 @@ else {
   const iv = setInterval(() => {
     n--;
     if (n > 0) { el.textContent = n; sfx('leader'); }
-    else { clearInterval(iv); openCurtains(); }
+    else { clearInterval(iv); seatReady(); }
   }, 700);
 }
 

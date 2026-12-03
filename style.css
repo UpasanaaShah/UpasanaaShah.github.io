@@ -59,6 +59,13 @@ main { position: relative; z-index: 1; }
 .count { position: relative; font: 900 6rem/1 var(--f-display); font-variation-settings: "SOFT" 100, "WONK" 1; }
 .loader-cap { margin: 0; font: 700 1.6rem var(--f-hand); color: var(--blush); }
 body.opened #loader { opacity: 0; visibility: hidden; }
+.leader[hidden], #loader .enter-btn[hidden] { display: none; }
+/* lite mode (slow devices): blurring the moving 3D scene behind every panel each frame is the heaviest thing on the page */
+html.lite .panel, html.lite .topbar { backdrop-filter: none; background: rgba(255,255,255,.95); }
+html.lite .grain { animation: none; }
+#loader .enter-btn { font-size: 1.15rem; padding: 14px 26px; animation: seat-bob 1.6s ease-in-out infinite; }
+@keyframes seat-bob { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { #loader .enter-btn { animation: none; } }
 
 .curtain {
   position: fixed; top: 0; bottom: 0; width: 51%; z-index: 99; pointer-events: none;
